@@ -8,6 +8,16 @@ const CAT = {
   generic:    { what: 'الخدمات والمواعيد', action: 'يتواصل', loss: 'مش بيلاقي التفاصيل وبيسأل حد تاني' },
 };
 
+export function waLink(phone, text) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  let n = '';
+  if (digits.startsWith('20') && digits.length >= 11) n = digits;
+  else if (digits.startsWith('0') && digits.length === 11) n = '20' + digits.slice(1);
+  else if (digits.length === 10 && digits.startsWith('1')) n = '20' + digits;
+  if (!n) return '';
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
+
 export function renderMessages(d, { demoUrl }) {
   const c = CAT[d.category] || CAT.generic;
   const facts = [
