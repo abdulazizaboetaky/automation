@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const target = { name: 'Toskanini (صفحة العميل)', url: 'https://abdulazizaboetaky.github.io/toskanini-tanta/' };
+const snapFile = 'flows/state/watch.json';
+const snap = fs.existsSync(snapFile) ? JSON.parse(fs.readFileSync(snapFile, 'utf8')) : {};
+const html = await fetch(target.url, { headers: { 'user-agent': 'watch/1.0' } }).then(r => r.text());
+const facts = (html.match(/\+?20[0-9 ]{8,14}|[0-9]{1,2}:[0-9]{2}\s*[صم]\s*-\s*[0-9]{1,2}:[0-9]{2}\s*[صم]/g) || []).slice(0, 6).join(' | ');
+const hash = crypto.createHash('sha1').update(facts).digest('hex').slice(0, 12);
+const prev = snap[target.url];
+const changed = prev && prev.hash !== hash;
+console.log('WATCH     ', target.name, '|', target.url);
+console.log('FACTS     ', facts);
+console.log('HASH      ', prev ? prev.hash + ' -> ' + hash : hash + ' (baseline)');
+console.log(changed ? 'ALERT     حاجة اتغيرت: التليفون أو المواعيد على الصفحة اتغيروا. راجع قبل ما تبعت.' : (prev ? 'ALERT     لا تغيير.' : 'ALERT     أول مرة: اتسجلت البداية، مفيش تنبيه.'));
+snap[target.url] = { hash, facts, at: new Date().toISOString() };
+fs.writeFileSync(snapFile, JSON.stringify(snap, null, 2));
