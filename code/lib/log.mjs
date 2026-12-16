@@ -1,7 +1,7 @@
 // lib/log.mjs — one append-only log: CSV (opens in Excel/Sheets) + JSONL.
 import fs from 'node:fs';
 import path from 'node:path';
-const COLS = ['ts', 'business', 'category', 'city', 'phone', 'channel', 'gap', 'demo_url', 'angle', 'status', 'message'];
+const COLS = ['ts', 'business', 'category', 'city', 'phone', 'channel', 'gap', 'demo_url', 'angle', 'status', 'wa_link', 'message'];
 const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 export function appendLog(dir, rows) {
   fs.mkdirSync(dir, { recursive: true });
