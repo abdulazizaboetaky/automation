@@ -9,11 +9,10 @@ const CAT = {
 };
 
 export function waLink(phone, text) {
-  const digits = String(phone || '').replace(/\D/g, '');
+  const d = String(phone || '').replace(/[^0-9]/g, '');
   let n = '';
-  if (digits.startsWith('20') && digits.length >= 11) n = digits;
-  else if (digits.startsWith('0') && digits.length === 11) n = '20' + digits.slice(1);
-  else if (digits.length === 10 && digits.startsWith('1')) n = '20' + digits;
+  if (/^20(10|11|12|15)[0-9]{8}$/.test(d)) n = d;
+  else if (/^0(10|11|12|15)[0-9]{8}$/.test(d)) n = '20' + d.slice(1);
   if (!n) return '';
   return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
 }
