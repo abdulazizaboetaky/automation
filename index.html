@@ -27,6 +27,14 @@
   .btn.p{background:var(--accent);color:#fff}
   .btn.g{border-color:var(--ink);color:var(--ink)}
   .hero{padding-block:clamp(48px,8vw,96px) clamp(36px,5vw,64px)}
+  .hgrid{display:grid;gap:28px;align-items:center}
+  .term{background:#1b1714;color:#e9e0d2;border-radius:18px;padding:18px 18px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12.5px;line-height:1.85;direction:ltr;text-align:left;overflow:auto;box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+  .term .dots{display:flex;gap:6px;margin-block-end:12px}
+  .term .dots i{width:9px;height:9px;border-radius:50%;background:#4a413a;display:block}
+  .term b{color:#8fce6a;font-weight:400}
+  .term u{color:#f0b49c;text-decoration:none}
+  @media(min-width:900px){.hgrid{grid-template-columns:1.08fr .92fr}}
   .kicker{color:var(--accent);font-weight:700;font-size:14.5px}
   h1{font-size:clamp(34px,6.4vw,68px);margin-block:12px 18px;max-width:19ch}
   .lead{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:52ch}
@@ -55,6 +63,9 @@
   .price h2{color:var(--bg)}
   .num{font-family:'Almarai',sans-serif;font-weight:800;font-size:clamp(38px,7vw,64px);line-height:1}
   .num small{font-size:18px;font-weight:400;opacity:.75}
+  .price .pg{display:grid;gap:24px;align-items:center}
+  .price .term{background:#0d0b0a;font-size:12px}
+  @media(min-width:900px){.price .pg{grid-template-columns:1fr .95fr}}
   .price ul{list-style:none;display:grid;gap:9px;margin-block:18px 24px;font-size:16px}
   .price li::before{content:"✓";color:#8fce6a;margin-inline-end:9px;font-weight:700}
   .price .btn.p{background:var(--bg);color:var(--ink)}
@@ -76,7 +87,8 @@
   <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84" target="_blank" rel="noopener">اطلب على واتساب</a>
 </div></header>
 
-<div class="hero"><div class="wrap">
+<div class="hero"><div class="wrap hgrid">
+ <div>
   <span class="kicker">أتمتة الشغل</span>
   <h1>من اسم النشاط… لموقع كامل ورسالة عرض جاهزة.</h1>
   <p class="lead">بتكتب اسم النشاط ومدينته. الأتمتة تجيب بياناته الحقيقية من جوجل ماب، تبني له صفحة كاملة، وتكتب الرسالة اللي تبعتها له. بأمر واحد، ومفيش سيرفر ولا اشتراك.</p>
@@ -90,6 +102,25 @@
     <div><b>٠</b><small>تكلفة استضافة أو سيرفر</small></div>
     <div><b>٧٥٠ ج</b><small>مرة واحدة، مش شهري</small></div>
   </div>
+ </div>
+ <div class="term">
+  <div class="dots"><i></i><i></i><i></i></div>
+  <div>$ node pipeline.mjs run --leads leads.json</div>
+  <div>&nbsp;</div>
+  <div>== Toskanini Restaurant and Cafe (restaurant, طنطا)</div>
+  <div>&nbsp;&nbsp; gap: <u>no_site</u> | phone: +201025177036</div>
+  <div>&nbsp;&nbsp; site: <b>→ toskanini-tanta ✓</b></div>
+  <div>&nbsp;</div>
+  <div>== عيادة إبراق لطب و جراحة الفم و الأسنان (clinic, طنطا)</div>
+  <div>&nbsp;&nbsp; gap: <u>no_site</u> | phone: +201153700770</div>
+  <div>&nbsp;&nbsp; site: <b>→ ebraq-dental-tanta ✓</b></div>
+  <div>&nbsp;</div>
+  <div>== Max Elite Health Club (gym, طنطا)</div>
+  <div>&nbsp;&nbsp; gap: <u>no_site</u> | phone: +20403292090</div>
+  <div>&nbsp;&nbsp; site: <b>→ max-elite-tanta ✓</b></div>
+  <div>&nbsp;</div>
+  <div>logged 3 rows → outreach-log.csv</div>
+ </div>
 </div></div>
 
 <section id="proof"><div class="wrap">
@@ -138,6 +169,8 @@
 <section><div class="wrap">
   <div class="price">
     <span class="kicker" style="color:#f0b49c">السعر</span>
+    <div class="pg">
+    <div>
     <h2>٧٥٠ جنيه مرة واحدة.</h2>
     <div class="num">٧٥٠ <small>جنيه · دفعة واحدة · مش اشتراك</small></div>
     <ul>
@@ -147,6 +180,20 @@
       <li>شرح بالعربي لتشغيلها بنفسك، ومتابعة لو وقفت في حاجة.</li>
     </ul>
     <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84%20-%20%D9%88%D8%A3%D8%A8%D8%AF%D8%A3%20%D8%A8%D8%A7%D9%84%D9%80%203%20%D8%A3%D9%86%D8%B4%D8%B7%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9" target="_blank" rel="noopener">ابدأ بالـ٣ أنشطة المجانية</a>
+    </div>
+    <div class="term">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div>leads.json</div>
+      <div>{ "name": "Max Elite Health Club",</div>
+      <div>&nbsp;&nbsp;"city": "طنطا", "category": "gym" }</div>
+      <div>&nbsp;</div>
+      <div><b>↓ 43 seconds</b></div>
+      <div>&nbsp;</div>
+      <div>out/max-elite-tanta/index.html</div>
+      <div>out/max-elite-tanta/messages.json</div>
+      <div>out/outreach-log.csv &nbsp;<u>+1 row</u></div>
+    </div>
+    </div>
   </div>
 </div></section>
 
