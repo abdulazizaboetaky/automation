@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Toskanini Restaurant and Cafe",
+    "slug": "toskanini-tanta",
+    "category": "restaurant",
+    "city": "طنطا",
+    "address": "طريق خرسيت الجديد، طنطا",
+    "phone": "+201025177036",
+    "whatsapp": "+201025177036",
+    "coords": [30.8179677, 30.9915602],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=30.8179677,30.9915602",
+    "website": "",
+    "source": "maps",
+    "hours_table": [
+      {"day": "الأحد", "hours": "8:05ص–12ص"},
+      {"day": "الاتنين", "hours": "8:05ص–12ص"},
+      {"day": "التلات", "hours": "8:05ص–12ص"},
+      {"day": "الأربع", "hours": "8:05ص–12ص"},
+      {"day": "الخميس", "hours": "8:05ص–12ص"},
+      {"day": "الجمعة", "hours": "8:05ص–12ص"},
+      {"day": "السبت", "hours": "8:05ص–12ص"}
+    ]
+  },
+  {
+    "name": "عيادة إبراق لطب و جراحة الفم و الأسنان",
+    "slug": "ebraq-dental-tanta",
+    "category": "clinic",
+    "city": "طنطا",
+    "address": "خلف المقاولين العرب، شارع رياض غرابة، طنطا",
+    "phone": "+201153700770",
+    "whatsapp": "+201153700770",
+    "coords": [30.8059866, 30.9934004],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=30.8059866,30.9934004",
+    "website": "",
+    "source": "maps",
+    "hours_table": [
+      {"day": "الأحد", "hours": "3–10م"},
+      {"day": "الاتنين", "hours": "3–10م"},
+      {"day": "التلات", "hours": "3–10م"},
+      {"day": "الأربع", "hours": "3–10م"},
+      {"day": "الخميس", "hours": "3–10م"},
+      {"day": "الجمعة", "hours": "مغلق"},
+      {"day": "السبت", "hours": "3–10م"}
+    ]
+  },
+  {
+    "name": "Max Elite Health Club",
+    "slug": "max-elite-tanta",
+    "category": "gym",
+    "city": "طنطا",
+    "address": "شارع المتحف من البحر، شارع المعاهدة، طنطا",
+    "phone": "+20403292090",
+    "whatsapp": "",
+    "coords": [30.7940006, 30.9989757],
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=30.7940006,30.9989757",
+    "website": "",
+    "source": "maps",
+    "hours_table": [
+      {"day": "الأحد", "hours": "8:30ص–1ص"},
+      {"day": "الاتنين", "hours": "8:30ص–1ص"},
+      {"day": "التلات", "hours": "8:30ص–1ص"},
+      {"day": "الأربع", "hours": "8:30ص–1ص"},
+      {"day": "الخميس", "hours": "8:30ص–1ص"},
+      {"day": "الجمعة", "hours": "3–7م"},
+      {"day": "السبت", "hours": "8:30ص–1ص"}
+    ]
+  }
+]
