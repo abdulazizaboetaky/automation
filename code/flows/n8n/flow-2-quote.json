@@ -1,0 +1,111 @@
+{
+  "name": "2 - عرض سعر من جدول أسعار ثابت",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quote-request",
+        "responseMode": "onReceived"
+      },
+      "id": "m1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "quote-request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$input.first().json;\nconst table={site:{label:\"موقع كامل (صفحات + موبايل + بحث جوجل)\",price:1500,per:\"month\"},landing:{label:\"صفحة هبوط واحدة\",price:1000,per:\"once\"},menu:{label:\"منيو إلكتروني\",price:800,per:\"once\"}};\nconst extras={booking:{label:\"نظام حجز مواعيد\",price:300},whatsapp:{label:\"زرار واتساب وطلب مباشر\",price:150}};\nconst base=table[p.service]||table.site;\nconst ex=(p.extras||[]).map(k=>extras[k]).filter(Boolean);\nconst total=base.price+ex.reduce((a,e)=>a+e.price,0);\nconst quote=[\"أهلًا \"+p.business+\"،\",\"حسب اللي طلبته، العرض كده:\",\"- \"+base.label+\": \"+base.price+\" جنيه\"+(base.per===\"month\"?\" في الشهر\":\"\"),...ex.map(e=>\"- \"+e.label+\": \"+e.price+\" جنيه\"),\"الإجمالي: \"+total+\" جنيه\"+(base.per===\"month\"?\" شهريًا\":\"\"),\"التجربة ١٠ أيام قبل أي دفع.\"].join(\"\\n\");\nreturn [{json:{...p,quote,total}}];"
+      },
+      "id": "m2",
+      "name": "Build quote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Quotes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "m3",
+      "name": "Log quote",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://wa.me/{{ $json.from }}?text={{ encodeURIComponent($json.quote) }}",
+        "options": {}
+      },
+      "id": "m4",
+      "name": "Send quote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build quote": {
+      "main": [
+        [
+          {
+            "node": "Log quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log quote": {
+      "main": [
+        [
+          {
+            "node": "Send quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}
