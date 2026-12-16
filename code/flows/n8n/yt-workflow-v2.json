@@ -1,0 +1,223 @@
+{
+ "name": "YouTube — أتمتة الفيديو (نسخة نهائية)",
+ "nodes": [
+  {
+   "parameters": {
+    "pollTimes": {
+     "item": [
+      {
+       "mode": "everyMinute"
+      }
+     ]
+    },
+    "documentId": {
+     "__rl": true,
+     "value": "SHEET_ID",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "value": "Sheet1",
+     "mode": "name"
+    },
+    "options": {}
+   },
+   "id": "yt1",
+   "name": "Sheet Trigger",
+   "type": "n8n-nodes-base.googleSheetsTrigger",
+   "typeVersion": 1,
+   "position": [
+    -60,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const row = $json;\nconst script = (row.script || '').trim();\nconst scenes = script.split(/\\n{2,}/).filter(Boolean);\nreturn [{ json: { ...row, script, scenes, voice: 'ar-EG-SalmaNeural', out: '/tmp/yt-' + Date.now() } }];"
+   },
+   "id": "yt2",
+   "name": "Prep Script",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    180,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const { execSync } = require('child_process');\nconst j = $('Prep Script').item.json;\nconst out = j.out + '.mp3';\nexecSync(`edge-tts --voice ${j.voice} --text ${JSON.stringify(j.script)} --write-media ${out}`);\nreturn [{ json: { ...j, audio: out } }];"
+   },
+   "id": "yt3",
+   "name": "Voiceover (edge-tts, free)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    420,
+    180
+   ]
+  },
+  {
+   "parameters": {
+    "url": "={{ $('Sheet Trigger').item.json.thumbnail }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "file"
+      }
+     }
+    }
+   },
+   "id": "yt4",
+   "name": "Fetch Visual Asset",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    420,
+    420
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const { execSync } = require('child_process');\nconst j = $('Prep Script').item.json;\nconst out = j.out + '.mp4';\nexecSync(`ffmpeg -y -loop 1 -i /tmp/asset.jpg -i ${j.out}.mp3 -vf \"scale=1280:720,zoompan=z='min(zoom+0.0006,1.12)':d=125:s=1280x720,format=yuv420p\" -c:v libx264 -c:a aac -shortest -t 60 ${out}`);\nreturn [{ json: { ...j, video: out } }];"
+   },
+   "id": "yt5",
+   "name": "Assemble (ffmpeg)",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    680,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "resource": "video",
+    "operation": "upload",
+    "title": "={{ $('Sheet Trigger').item.json.title }}",
+    "regionCode": "EG",
+    "categoryId": "22",
+    "options": {
+     "description": "={{ $('Sheet Trigger').item.json.description }}"
+    }
+   },
+   "id": "yt6",
+   "name": "Upload to YouTube",
+   "type": "n8n-nodes-base.youTube",
+   "typeVersion": 1,
+   "position": [
+    940,
+    300
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "appendOrUpdate",
+    "documentId": {
+     "__rl": true,
+     "value": "SHEET_ID",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "value": "Sheet1",
+     "mode": "name"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "title": "={{ $('Sheet Trigger').item.json.title }}",
+      "status": "uploaded",
+      "video_url": "={{ $json.id ? 'https://youtu.be/' + $json.id : '' }}"
+     }
+    },
+    "options": {}
+   },
+   "id": "yt7",
+   "name": "Write Result Back",
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4,
+   "position": [
+    1200,
+    300
+   ]
+  }
+ ],
+ "connections": {
+  "Sheet Trigger": {
+   "main": [
+    [
+     {
+      "node": "Prep Script",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Prep Script": {
+   "main": [
+    [
+     {
+      "node": "Voiceover (edge-tts, free)",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Fetch Visual Asset",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Voiceover (edge-tts, free)": {
+   "main": [
+    [
+     {
+      "node": "Assemble (ffmpeg)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fetch Visual Asset": {
+   "main": [
+    [
+     {
+      "node": "Assemble (ffmpeg)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assemble (ffmpeg)": {
+   "main": [
+    [
+     {
+      "node": "Upload to YouTube",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Upload to YouTube": {
+   "main": [
+    [
+     {
+      "node": "Write Result Back",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "active": false
+}
