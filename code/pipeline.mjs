@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { enrich } from './lib/research.mjs';
 import { renderSite, waNumber } from './lib/site.mjs';
-import { renderMessages } from './lib/message.mjs';
+import { renderMessages, waLink } from './lib/message.mjs';
 import { appendLog, readLog } from './lib/log.mjs';
 
 const argv = process.argv.slice(2);
@@ -35,12 +35,15 @@ async function run() {
     rows.push({
       ts: new Date().toISOString(), business: d.name, category: d.category, city: d.city,
       phone: d.phone || '', channel: waNumber(d.whatsapp || d.phone) ? 'whatsapp' : (d.phone ? 'call' : 'none'), gap: d.gap,
-      demo_url, angle: chosen, status: 'ready_to_send', message: msgs[chosen],
+      demo_url, angle: chosen, status: 'ready_to_send',
+      wa_link: waLink(d.whatsapp || d.phone, msgs[chosen]), message: msgs[chosen],
     });
     console.log(`\n== ${d.name} (${d.category}, ${d.city})`);
     console.log(`   gap: ${d.gap}  | site_status: ${d.site_status} | phone: ${d.phone || '-'}`);
     console.log(`   site: ${path.join(dir, 'index.html')}  ->  ${demo_url}`);
     console.log(`   message[${chosen}]: ${msgs[chosen].replace(/\n/g, ' ⏎ ')}`);
+    const wl = waLink(d.whatsapp || d.phone, msgs[chosen]);
+    console.log(`   wa: ${wl ? wl.slice(0, 80) + '…' : 'no WhatsApp number (landline)'}`);
   }
   const csv = appendLog(OUT, rows);
   console.log(`\nlogged ${rows.length} rows -> ${csv}`);
