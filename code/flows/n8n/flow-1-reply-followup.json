@@ -1,0 +1,137 @@
+{
+  "name": "1 - رد تلقائي + لوج + متابعة بعد يومين",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wa-inbound",
+        "responseMode": "onReceived"
+      },
+      "id": "n1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "wa-inbound"
+    },
+    {
+      "parameters": {
+        "jsCode": "const t=($input.first().json.text||\"\");\nconst reply=/مهتم|تمام|عايز|ابعت/.test(t)?\"حلو. الصفحة التجريبية: https://abdulazizaboetaky.github.io/toskanini-tanta/ — قوللي تحب نغيّر فيها إيه، والتجربة ١٠ أيام من غير أي التزام.\":/سعر|بكام|كلفة/.test(t)?\"السعر بيتحدد بعد ما تشوف الصفحة. التجربة ١٠ أيام ببلاش الأول.\":\"وصلتني رسالتك. هبعتلك التفاصيل حالًا.\";\nreturn [{json:{from:$input.first().json.from,name:$input.first().json.name,text:t,reply,status:\"replied\",ts:new Date().toISOString()}}];"
+      },
+      "id": "n2",
+      "name": "Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "n3",
+      "name": "Log row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "days"
+      },
+      "id": "n4",
+      "name": "Wait 2 days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "webhookId": "wait-followup"
+    },
+    {
+      "parameters": {
+        "url": "https://wa.me/{{ $json.from }}?text={{ encodeURIComponent($json.reply) }}",
+        "options": {}
+      },
+      "id": "n5",
+      "name": "Follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply": {
+      "main": [
+        [
+          {
+            "node": "Log row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log row": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2 days": {
+      "main": [
+        [
+          {
+            "node": "Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}
