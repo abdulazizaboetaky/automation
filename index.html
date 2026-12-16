@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أتمتة الشغل — من اسم النشاط لموقع كامل ورسالة عرض جاهزة</title>
+<meta name="description" content="بتكتب اسم النشاط ومدينته، والأتمتة تجيب بياناته من جوجل ماب، تبني له صفحة كاملة، وتكتب له رسالة عرض جاهزة — في دقيقة. ٧٥٠ جنيه مرة واحدة.">
+<meta property="og:title" content="أتمتة الشغل — موقع + رسالة عرض لكل نشاط، بأمر واحد">
+<meta property="og:description" content="٣ أمثلة حقيقية لأنشطة في طنطا من غير موقع، والأتمتة عملت لكل واحد صفحته.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f2ea;--ink:#171310;--muted:#6b6055;--accent:#b4451f;--soft:#efe6d8;--line:#e2d7c6;--max:1160px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:17px;line-height:1.8;overflow-x:hidden}
+  h1,h2,h3,.brand{font-family:'Almarai',sans-serif;font-weight:800;line-height:1.18;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(100% - 40px,var(--max));margin-inline:auto}
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block-end:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding-block:12px;gap:12px}
+  .brand{display:flex;align-items:center;gap:9px;font-size:17px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:17px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:16px;border:1px solid transparent;transition:transform .15s}
+  .btn:active{transform:scale(.985)}
+  .btn.p{background:var(--accent);color:#fff}
+  .btn.g{border-color:var(--ink);color:var(--ink)}
+  .hero{padding-block:clamp(48px,8vw,96px) clamp(36px,5vw,64px)}
+  .kicker{color:var(--accent);font-weight:700;font-size:14.5px}
+  h1{font-size:clamp(34px,6.4vw,68px);margin-block:12px 18px;max-width:19ch}
+  .lead{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:52ch}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-block-start:26px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-block-start:38px}
+  .stats div{background:var(--bg);padding:16px 18px}
+  .stats b{display:block;font-family:'Almarai',sans-serif;font-size:22px}
+  .stats small{color:var(--muted);font-size:13.5px}
+  section{padding-block:clamp(44px,7vw,80px)}
+  h2{font-size:clamp(26px,4.6vw,42px);margin-block:8px 10px;max-width:24ch}
+  .sub{color:var(--muted);max-width:56ch;margin-block-end:28px}
+  .cards{display:grid;gap:18px}
+  .card{background:var(--soft);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .shot{height:300px;overflow:hidden;background:#fff;position:relative;border-block-end:1px solid var(--line)}
+  .shot iframe{width:390px;height:844px;border:0;position:absolute;top:0;left:50%;transform:translateX(-50%) scale(.56);transform-origin:top center;pointer-events:none}
+  .card .body{padding:18px 20px 20px}
+  .card h3{font-size:18px;margin-block-end:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;margin-block-end:10px}
+  .meta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .link{color:var(--accent);font-weight:600;font-size:15px}
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .step::before{counter-increment:s;content:counter(s);font-family:'Almarai',sans-serif;font-weight:800;font-size:20px;color:#fff;background:var(--accent);width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+  .step p{color:var(--muted);font-size:15.5px}
+  .price{background:var(--ink);color:var(--bg);border-radius:22px;padding:clamp(24px,4vw,42px)}
+  .price h2{color:var(--bg)}
+  .num{font-family:'Almarai',sans-serif;font-weight:800;font-size:clamp(38px,7vw,64px);line-height:1}
+  .num small{font-size:18px;font-weight:400;opacity:.75}
+  .price ul{list-style:none;display:grid;gap:9px;margin-block:18px 24px;font-size:16px}
+  .price li::before{content:"✓";color:#8fce6a;margin-inline-end:9px;font-weight:700}
+  .price .btn.p{background:var(--bg);color:var(--ink)}
+  .limits{display:grid;gap:12px}
+  .limit{border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15.5px;color:var(--muted)}
+  .limit b{color:var(--ink)}
+  footer{padding-block:34px 44px;border-block-start:1px solid var(--line);color:var(--muted);font-size:14.5px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  @media(min-width:820px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .steps{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span class="mark">أ</span><span>أتمتة الشغل</span></div>
+  <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84" target="_blank" rel="noopener">اطلب على واتساب</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="kicker">أتمتة الشغل</span>
+  <h1>من اسم النشاط… لموقع كامل ورسالة عرض جاهزة.</h1>
+  <p class="lead">بتكتب اسم النشاط ومدينته. الأتمتة تجيب بياناته الحقيقية من جوجل ماب، تبني له صفحة كاملة، وتكتب الرسالة اللي تبعتها له. بأمر واحد، ومفيش سيرفر ولا اشتراك.</p>
+  <div class="cta">
+    <a class="btn p" href="#proof">شوف ٣ أمثلة حقيقية</a>
+    <a class="btn g" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84" target="_blank" rel="noopener">اسأل على واتساب</a>
+  </div>
+  <div class="stats">
+    <div><b>دقيقة</b><small>من الاسم للصفحة</small></div>
+    <div><b>٣</b><small>أمثلة حقيقية تحت</small></div>
+    <div><b>٠</b><small>تكلفة استضافة أو سيرفر</small></div>
+    <div><b>٧٥٠ ج</b><small>مرة واحدة، مش شهري</small></div>
+  </div>
+</div></div>
+
+<section id="proof"><div class="wrap">
+  <span class="kicker">مش كلام</span>
+  <h2>٣ أنشطة حقيقية في طنطا، مفيش لهم موقع — والأتمتة عملت لكل واحد صفحته.</h2>
+  <p class="sub">البيانات (الاسم، التليفون، المواعيد، العنوان) مقروءة من إعلان النشاط على جوجل ماب. مفيش رقم ولا معلومة واحدة مكتوبة من عندنا.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="shot"><iframe src="https://abdulazizaboetaky.github.io/toskanini-tanta/" loading="lazy" title="Toskanini"></iframe></div>
+      <div class="body">
+        <h3>Toskanini Restaurant and Cafe</h3>
+        <div class="meta"><span>مطعم</span><span>طنطا</span><span>مفيش موقع</span></div>
+        <a class="link" href="https://abdulazizaboetaky.github.io/toskanini-tanta/" target="_blank" rel="noopener">افتح الصفحة ↗</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="shot"><iframe src="https://abdulazizaboetaky.github.io/ebraq-dental-tanta/" loading="lazy" title="إبراق"></iframe></div>
+      <div class="body">
+        <h3>عيادة إبراق لطب وجراحة الفم والأسنان</h3>
+        <div class="meta"><span>عيادة</span><span>طنطا</span><span>مفيش موقع</span></div>
+        <a class="link" href="https://abdulazizaboetaky.github.io/ebraq-dental-tanta/" target="_blank" rel="noopener">افتح الصفحة ↗</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="shot"><iframe src="https://abdulazizaboetaky.github.io/max-elite-tanta/" loading="lazy" title="Max Elite"></iframe></div>
+      <div class="body">
+        <h3>Max Elite Health Club</h3>
+        <div class="meta"><span>جيم</span><span>طنطا</span><span>مفيش موقع</span></div>
+        <a class="link" href="https://abdulazizaboetaky.github.io/max-elite-tanta/" target="_blank" rel="noopener">افتح الصفحة ↗</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="kicker">بتشتغل إزاي</span>
+  <h2>أربع خطوات، وكلها بأمر واحد.</h2>
+  <div class="steps">
+    <div class="step"><div><h3>بتكتب الاسم والمدينة</h3><p>اسم النشاط ومدينته. مش أكتر.</p></div></div>
+    <div class="step"><div><h3>الأتمتة تقرأ بياناته</h3><p>التليفون، المواعيد، العنوان، وفيه موقع ولا لأ — من إعلان النشاط على جوجل ماب.</p></div></div>
+    <div class="step"><div><h3>تبني الصفحة</h3><p>صفحة كاملة عربي من اليمين للشمال، من الموبايل الأول، ببياناته الحقيقية بس، وبتستضاف مجانًا على رابط ثابت.</p></div></div>
+    <div class="step"><div><h3>تكتب الرسالة وتسجّل</h3><p>رسالة عرض مخصوصة للنشاط ده بالرابط، وتضيف سطر في اللوج: النشاط، الرقم، القناة، الرسالة، الحالة.</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="price">
+    <span class="kicker" style="color:#f0b49c">السعر</span>
+    <h2>٧٥٠ جنيه مرة واحدة.</h2>
+    <div class="num">٧٥٠ <small>جنيه · دفعة واحدة · مش اشتراك</small></div>
+    <ul>
+      <li>الأتمتة كاملة على حسابك، وكل الملفات تبقى ملكك.</li>
+      <li>أول ٣ أنشطة ببلاش — تشوف النتيجة قبل ما تدفع.</li>
+      <li>بتشتغل على استضافة مجانية: مفيش سيرفر ولا فاتورة شهرية.</li>
+      <li>شرح بالعربي لتشغيلها بنفسك، ومتابعة لو وقفت في حاجة.</li>
+    </ul>
+    <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84%20-%20%D9%88%D8%A3%D8%A8%D8%AF%D8%A3%20%D8%A8%D8%A7%D9%84%D9%80%203%20%D8%A3%D9%86%D8%B4%D8%B7%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9" target="_blank" rel="noopener">ابدأ بالـ٣ أنشطة المجانية</a>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="kicker">بصراحة</span>
+  <h2>اللي الأتمتة مش بتعمله.</h2>
+  <div class="limits">
+    <div class="limit"><b>لازم النشاط يكون على جوجل ماب.</b> البيانات كلها من هناك، فالنشاط اللي مش موجود عليها مش هتلاقي له بيانات.</div>
+    <div class="limit"><b>مش بتبعت لوحدها.</b> بتجهز الرسالة والرابط، والإرسال من واتسابك انت — مفيش رسالة بتطلع من غيرك.</div>
+    <div class="limit"><b>الصفحة بتستضاف مجانًا على GitHub Pages.</b> لو عايز دومين باسم النشاط، ده شراء منفصل من عندك.</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap foot">
+  <span>عبدالعزيز محمد — مطوّر مواقع</span>
+  <a href="https://abdulazizaboetaky.github.io/" target="_blank" rel="noopener">معرض الأعمال ↗</a>
+</div></footer>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"أتمتة الشغل","description":"أتمتة تاخد اسم النشاط ومدينته، تجيب بياناته من جوجل ماب، تبني له موقع كامل، وتكتب رسالة عرض جاهزة.","offers":{"@type":"Offer","price":"750","priceCurrency":"EGP","availability":"https://schema.org/InStock"}}</script>
+</body>
+</html>
