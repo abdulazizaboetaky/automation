@@ -1,0 +1,134 @@
+{
+  "name": "3 - مراقبة صفحة وتنبيه عند التغيير",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "k1",
+      "name": "Every 30 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://abdulazizaboetaky.github.io/toskanini-tanta/",
+        "options": {}
+      },
+      "id": "k2",
+      "name": "Fetch page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto=require(\"crypto\");\nconst html=$input.first().json.data||\"\";\nconst facts=(html.match(/\\+?20[0-9 ]{8,14}|[0-9]{1,2}:[0-9]{2}\\s*[صم]\\s*-\\s*[0-9]{1,2}:[0-9]{2}\\s*[صم]/g)||[]).slice(0,6).join(\" | \");\nconst hash=crypto.createHash(\"sha1\").update(facts).digest(\"hex\").slice(0,12);\nconst prev=$getWorkflowStaticData(\"global\").hash||\"\";\n$getWorkflowStaticData(\"global\").hash=hash;\nreturn [{json:{facts,hash,prev,changed:prev!==\"\"&&prev!==hash}}];"
+      },
+      "id": "k3",
+      "name": "Diff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.changed }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "k4",
+      "name": "Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://wa.me/201037920479?text={{ encodeURIComponent(\"تغيير على الصفحة: \" + $json.facts) }}",
+        "options": {}
+      },
+      "id": "k5",
+      "name": "Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 min": {
+      "main": [
+        [
+          {
+            "node": "Fetch page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch page": {
+      "main": [
+        [
+          {
+            "node": "Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diff": {
+      "main": [
+        [
+          {
+            "node": "Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changed?": {
+      "main": [
+        [
+          {
+            "node": "Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}
