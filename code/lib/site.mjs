@@ -25,10 +25,9 @@ const DAY_KEYS = { su: 0, mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6 };
 
 export function waNumber(phone) {
   if (!phone) return '';
-  const digits = String(phone).replace(/\D/g, '');
-  if (digits.startsWith('20') && digits.length >= 11) return digits;
-  if (digits.startsWith('0') && digits.length === 11) return '20' + digits.slice(1);
-  if (digits.length === 10 && digits.startsWith('1')) return '20' + digits;
+  const d = String(phone).replace(/[^0-9]/g, '');
+  if (/^20(10|11|12|15)[0-9]{8}$/.test(d)) return d;
+  if (/^0(10|11|12|15)[0-9]{8}$/.test(d)) return '20' + d.slice(1);
   return '';
 }
 
