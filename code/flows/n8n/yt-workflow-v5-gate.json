@@ -227,7 +227,7 @@
   },
   {
    "parameters": {
-    "content": "## بوابة النشر v5\n1) القناة + المنصة + إصدار القالب لازم يطابقوا /tmp/publish-approval.json\n2) القناة تتقرأ من يوتيوب (channels?mine=true) قبل أي رفع\n3) مفتاح منع تكرار لكل صف في /tmp/upload-ledger.json\n4) privacyStatus صريح، والحالة تتقرأ تاني بعد الرفع\n5) توكن مشروع Testing بيموت بعد 7 أيام: البوابة توقف وتقول",
+    "content": "## بوابة النشر v5\n1) القناة + المنصة + إصدار القالب لازم يطابقوا /tmp/publish-approval.json\n2) القناة تتقرأ من يوتيوب (channels?mine=true) قبل أي رفع\n3) مفتاح منع تكرار لكل صف في /tmp/upload-ledger.json\n4) privacyStatus صريح، والحالة تتقرأ تاني بعد الرفع\n5) توكن مشروع Testing بيموت بعد 7 أيام: البوابة توقف وتقول\n6) الصوت من ElevenLabs فقط، و edge-tts متشال من المسار",
     "height": 280,
     "width": 460,
     "color": 4
@@ -240,6 +240,56 @@
     0,
     -320
    ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $env.ELEVENLABS_VOICE_ID }}?output_format=mp3_44100_128",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Accept",
+       "value": "audio/mpeg"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ text: $json.script, model_id: \"eleven_multilingual_v2\", voice_settings: { stability: 0.42, similarity_boost: 0.78, style: 0.12, use_speaker_boost: true } }) }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "file"
+      }
+     }
+    }
+   },
+   "id": "v12",
+   "name": "صوت — ElevenLabs",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    400,
+    -160
+   ],
+   "notes": "edge-tts is gone. Header Auth credential holds xi-api-key; ELEVENLABS_VOICE_ID in env"
+  },
+  {
+   "parameters": {
+    "jsCode": "// يجمع الصوت مع صورة الغلاف والمشاهد عبر ffmpeg\nconst { execFile } = require('child_process');\nconst fs = require('fs');\nconst row = $('جهّز الصف').first().json;\nconst audioPath = '/tmp/vo.mp3';\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nfs.writeFileSync(audioPath, buf);\nconst out = '/tmp/final.mp4';\nawait new Promise((res, rej) => execFile('ffmpeg', ['-y','-v','error','-loop','1','-i', row.thumbnailUrl, '-i', audioPath, '-shortest','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac', out], (e) => e ? rej(e) : res()));\nreturn [{ json: { ...row, videoPath: out } }];"
+   },
+   "id": "v13",
+   "name": "تركيب الفيديو",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    600,
+    -160
+   ],
+   "notes": "edge-tts removed; the audio comes from the ElevenLabs node"
   }
  ],
  "connections": {
@@ -258,7 +308,7 @@
    "main": [
     [
      {
-      "node": "اقرأ علم الموافقة",
+      "node": "صوت — ElevenLabs",
       "type": "main",
       "index": 0
      }
@@ -343,6 +393,28 @@
     [
      {
       "node": "توقف وبلّغ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "صوت — ElevenLabs": {
+   "main": [
+    [
+     {
+      "node": "تركيب الفيديو",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "تركيب الفيديو": {
+   "main": [
+    [
+     {
+      "node": "اقرأ علم الموافقة",
       "type": "main",
       "index": 0
      }
