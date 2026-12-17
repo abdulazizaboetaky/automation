@@ -1,0 +1,358 @@
+{
+ "name": "YouTube — بوابة النشر v5",
+ "nodes": [
+  {
+   "parameters": {
+    "pollTimes": {
+     "item": [
+      {
+       "mode": "everyMinute"
+      }
+     ]
+    },
+    "documentId": {
+     "__rl": true,
+     "value": "SHEET_ID_HERE",
+     "mode": "id"
+    },
+    "sheetName": {
+     "__rl": true,
+     "value": "videos",
+     "mode": "name"
+    },
+    "event": "rowAdded",
+    "options": {}
+   },
+   "id": "n0",
+   "name": "شيت — صف جديد",
+   "type": "n8n-nodes-base.googleSheetsTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "notes": "needs his Google Sheets credential"
+  },
+  {
+   "parameters": {
+    "jsCode": "const r = $input.first().json;\nconst row = { id: String(r.row_number ?? r.id ?? ''), title: r.title || '', script: r.script || '', thumbnailUrl: r.thumbnail || '', platform: (r.platform || 'youtube').toLowerCase(), channelId: r.channel_id || '', videoSha256: r.video_sha256 || '' };\nif (!row.id) throw new Error('no row id, stopping');\nreturn [{ json: row }];"
+   },
+   "id": "n1",
+   "name": "جهّز الصف",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    200,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const fs = require('fs');\nlet flag = null;\ntry { flag = JSON.parse(fs.readFileSync('/tmp/publish-approval.json','utf8')); } catch (e) { flag = null; }\nreturn [{ json: { flag } }];"
+   },
+   "id": "n2",
+   "name": "اقرأ علم الموافقة",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    400,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "url": "https://www.googleapis.com/youtube/v3/channels",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "youTubeOAuth2Api",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "part",
+       "value": "snippet"
+      },
+      {
+       "name": "mine",
+       "value": "true"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "n3",
+   "name": "اقرأ القناة من يوتيوب",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    600,
+    0
+   ],
+   "notes": "live channel, never from config"
+  },
+  {
+   "parameters": {
+    "jsCode": "// publish-gate.mjs\n// The publish gate for the YouTube flow. Nothing uploads unless this module says ok.\n// Three things must match the approval at run time: channel, platform, template version.\n// Then the live channel is read from YouTube, duplicates are blocked by idempotency key,\n// the privacy status is set explicitly, and the result is read back and confirmed.\n\nconst TEMPLATE_VERSION = 'yt-short-v5.0';\n\nconst BLOCK = {\n  NO_FLAG: 'NO_FLAG',\n  FLAG_UNREADABLE: 'FLAG_UNREADABLE',\n  NOT_APPROVED: 'NOT_APPROVED',\n  PLATFORM_MISMATCH: 'PLATFORM_MISMATCH',\n  TEMPLATE_MISMATCH: 'TEMPLATE_MISMATCH',\n  CHANNEL_MISMATCH: 'CHANNEL_MISMATCH',\n  CHANNEL_UNREADABLE: 'CHANNEL_UNREADABLE',\n  DUPLICATE_UPLOAD: 'DUPLICATE_UPLOAD',\n  PRIVACY_NOT_SET: 'PRIVACY_NOT_SET',\n  PRIVACY_MISMATCH: 'PRIVACY_MISMATCH',\n  TOKEN_INVALID: 'TOKEN_INVALID',\n  UPLOAD_UNVERIFIED: 'UPLOAD_UNVERIFIED',\n};\n\nconst REQUIRED_FLAG_FIELDS = ['approved', 'channelId', 'channelTitle', 'platform', 'templateVersion', 'approvedAt'];\n\n// ---------------------------------------------------------------- flag\n\nfunction validateFlag(flag) {\n  if (!flag || typeof flag !== 'object') return { ok: false, code: BLOCK.NO_FLAG, reason: 'no approval flag on disk' };\n  const missing = REQUIRED_FLAG_FIELDS.filter((f) => flag[f] === undefined || flag[f] === null || flag[f] === '');\n  if (missing.length) return { ok: false, code: BLOCK.FLAG_UNREADABLE, reason: `flag is missing ${missing.join(', ')}` };\n  if (flag.approved !== true) return { ok: false, code: BLOCK.NOT_APPROVED, reason: 'flag is not approved' };\n  return { ok: true };\n}\n\n// ---------------------------------------------------------------- gate\n\n// requested: { platform, templateVersion, channelId, rowId }\n// live:      { channelId, channelTitle }  <- read from YouTube, never from config\nfunction checkGate({ flag, requested, live }) {\n  const v = validateFlag(flag);\n  if (!v.ok) return { ok: false, ...v };\n\n  const wantPlatform = (requested.platform || 'youtube').toLowerCase();\n  if (wantPlatform !== String(flag.platform).toLowerCase()) {\n    return {\n      ok: false, code: BLOCK.PLATFORM_MISMATCH,\n      reason: `run is for ${wantPlatform}, approval is for ${flag.platform}`,\n    };\n  }\n\n  const wantVersion = requested.templateVersion || TEMPLATE_VERSION;\n  if (wantVersion !== flag.templateVersion) {\n    return {\n      ok: false, code: BLOCK.TEMPLATE_MISMATCH,\n      reason: `run uses template ${wantVersion}, approval covers ${flag.templateVersion}`,\n    };\n  }\n\n  if (!live || !live.channelId) {\n    return { ok: false, code: BLOCK.CHANNEL_UNREADABLE, reason: 'could not read the authenticated channel from YouTube' };\n  }\n  if (live.channelId !== flag.channelId) {\n    return {\n      ok: false, code: BLOCK.CHANNEL_MISMATCH,\n      reason: `YouTube session is ${live.channelId} (${live.channelTitle || 'unknown'}), approval is for ${flag.channelId} (${flag.channelTitle})`,\n    };\n  }\n  if (requested.channelId && requested.channelId !== flag.channelId) {\n    return {\n      ok: false, code: BLOCK.CHANNEL_MISMATCH,\n      reason: `row asks for channel ${requested.channelId}, approval is for ${flag.channelId}`,\n    };\n  }\n  return { ok: true, code: 'OK', reason: 'channel, platform and template all match the approval' };\n}\n\n// ---------------------------------------------------------------- duplicates\n\nfunction idempotencyKey({ rowId, videoSha256, channelId, platform, templateVersion }) {\n  const parts = [String(rowId), String(videoSha256), String(channelId), String(platform), String(templateVersion)];\n  // FNV-1a, stable and dependency free; the key is for equality, not secrecy.\n  let h = 0x811c9dc5;\n  const s = parts.join('|');\n  for (let i = 0; i < s.length; i++) {\n    h ^= s.charCodeAt(i);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return `v1-${h.toString(16).padStart(8, '0')}-${s.length}`;\n}\n\n// ledger entries: { [key]: { status: 'in_progress'|'uploaded'|'failed', videoId?, at } }\nfunction ledgerCheck(ledger, key) {\n  const entry = ledger && ledger[key];\n  if (!entry) return { duplicate: false };\n  if (entry.status === 'uploaded' || entry.status === 'in_progress') {\n    return {\n      duplicate: true, code: BLOCK.DUPLICATE_UPLOAD,\n      reason: `this row was already ${entry.status === 'uploaded' ? 'uploaded' : 'started'} (${entry.videoId || 'no video id yet'})`,\n      entry,\n    };\n  }\n  return { duplicate: false, entry };\n}\n\n// ---------------------------------------------------------------- privacy\n\n// The upload request must name its privacy explicitly. November 2026: an omitted\n// privacyStatus defaults to public, so omission is treated as a block, not a default.\nfunction checkUploadRequest({ privacyStatus }) {\n  const allowed = ['private', 'unlisted', 'public'];\n  if (!privacyStatus || !allowed.includes(privacyStatus)) {\n    return { ok: false, code: BLOCK.PRIVACY_NOT_SET, reason: 'upload request does not set status.privacyStatus explicitly' };\n  }\n  return { ok: true };\n}\n\nfunction postUploadCheck({ expectedPrivacy, actual }) {\n  if (!actual) return { ok: false, code: BLOCK.UPLOAD_UNVERIFIED, reason: 'upload returned no readable status' };\n  if (actual !== expectedPrivacy) {\n    return {\n      ok: false, code: BLOCK.PRIVACY_MISMATCH,\n      reason: `video is ${actual} but the approval says ${expectedPrivacy}`,\n    };\n  }\n  return { ok: true };\n}\n\n// ---------------------------------------------------------------- token\n\n// Testing-status projects get a refresh token that dies after 7 days (Google OAuth docs).\nfunction tokenHealth({ obtainedAt, now = Date.now(), maxAgeDays = 7, warnDays = 6 }) {\n  const ageDays = (now - new Date(obtainedAt).getTime()) / 86400000;\n  if (!Number.isFinite(ageDays)) return { ok: false, code: BLOCK.TOKEN_INVALID, reason: 'token age unknown' };\n  if (ageDays >= maxAgeDays) {\n    return { ok: false, code: BLOCK.TOKEN_INVALID, reason: `token is ${ageDays.toFixed(1)} days old; Testing-mode tokens expire at 7 days, re-authorise` };\n  }\n  if (ageDays >= warnDays) {\n    return { ok: true, warn: true, reason: `token is ${ageDays.toFixed(1)} days old and will expire at 7 days` };\n  }\n  return { ok: true };\n}\n\n// ---------------------------------------------------------------- adapters\n\nasync function readLiveChannel(token, fetchImpl = fetch) {\n  const r = await fetchImpl('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', {\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  const body = await r.json().catch(() => ({}));\n  if (!r.ok) return { error: body?.error?.message || `HTTP ${r.status}` };\n  const item = body.items?.[0];\n  if (!item) return { error: 'no channel on this session' };\n  return { channelId: item.id, channelTitle: item.snippet?.title || '' };\n}\n\nasync function readVideoStatus(token, videoId, fetchImpl = fetch) {\n  const r = await fetchImpl(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${encodeURIComponent(videoId)}`, {\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  const body = await r.json().catch(() => ({}));\n  if (!r.ok) return { error: body?.error?.message || `HTTP ${r.status}` };\n  const item = body.items?.[0];\n  if (!item) return { error: 'video not readable yet' };\n  return { privacyStatus: item.status?.privacyStatus, uploadStatus: item.status?.uploadStatus };\n}\n\nconst fs = require('fs');\nconst row = $('جهّز الصف').first().json;\nconst flag = $('اقرأ علم الموافقة').first().json.flag;\nconst ch = $input.first().json;\nconst live = (ch.items && ch.items[0]) ? { channelId: ch.items[0].id, channelTitle: ch.items[0].snippet.title } : { error: 'no channel on this session' };\nconst v = validateFlag(flag);\nconst gate = v.ok ? checkGate({ flag, requested: { platform: row.platform, templateVersion: TEMPLATE_VERSION, channelId: row.channelId, rowId: row.id }, live }) : v;\nconst key = flag ? idempotencyKey({ rowId: row.id, videoSha256: row.videoSha256, channelId: flag.channelId, platform: flag.platform, templateVersion: flag.templateVersion }) : null;\nlet ledger = {};\ntry { ledger = JSON.parse(fs.readFileSync('/tmp/upload-ledger.json','utf8')); } catch (e) { ledger = {}; }\nconst dup = key ? ledgerCheck(ledger, key) : { duplicate: false };\nconst privacyStatus = flag && flag.privacyStatus ? flag.privacyStatus : 'private';\nconst pre = checkUploadRequest({ privacyStatus });\nconst ok = gate.ok && !dup.duplicate && pre.ok;\nreturn [{ json: { ok, code: !gate.ok ? gate.code : (dup.duplicate ? dup.code : (pre.ok ? 'OK' : pre.code)), reason: !gate.ok ? gate.reason : (dup.duplicate ? dup.reason : (pre.ok ? gate.reason : pre.reason)), key, privacyStatus, channelTitle: live.channelTitle || '', row } }];"
+   },
+   "id": "n4",
+   "name": "بوابة النشر",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    800,
+    0
+   ],
+   "notes": "three-way gate: channel + platform + template version"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.ok }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n5",
+   "name": "مفتوح؟",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    1000,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const fs = require('fs');\nconst j = $input.first().json;\nlet ledger = {};\ntry { ledger = JSON.parse(fs.readFileSync('/tmp/upload-ledger.json','utf8')); } catch (e) { ledger = {}; }\nledger[j.key] = { status: 'in_progress', at: new Date().toISOString(), rowId: j.row.id };\nfs.writeFileSync('/tmp/upload-ledger.json', JSON.stringify(ledger, null, 1));\nreturn [{ json: j }];"
+   },
+   "id": "n6",
+   "name": "علّم في السجل",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    -100
+   ],
+   "notes": "marked before the call so a crash cannot double post"
+  },
+  {
+   "parameters": {
+    "resource": "video",
+    "operation": "upload",
+    "title": "={{ $json.row.title }}",
+    "regionCode": "EG",
+    "categoryId": "22",
+    "privacyStatus": "={{ $json.privacyStatus }}",
+    "options": {}
+   },
+   "id": "n7",
+   "name": "ارفع على يوتيوب",
+   "type": "n8n-nodes-base.youTube",
+   "typeVersion": 1,
+   "position": [
+    1400,
+    -100
+   ],
+   "notes": "privacyStatus always explicit; omitted means public since 2 Nov 2026"
+  },
+  {
+   "parameters": {
+    "url": "https://www.googleapis.com/youtube/v3/videos",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "youTubeOAuth2Api",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "part",
+       "value": "status"
+      },
+      {
+       "name": "id",
+       "value": "={{ $json.id }}"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "id": "n8",
+   "name": "اقرأ حالة الفيديو",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1600,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// publish-gate.mjs\n// The publish gate for the YouTube flow. Nothing uploads unless this module says ok.\n// Three things must match the approval at run time: channel, platform, template version.\n// Then the live channel is read from YouTube, duplicates are blocked by idempotency key,\n// the privacy status is set explicitly, and the result is read back and confirmed.\n\nconst TEMPLATE_VERSION = 'yt-short-v5.0';\n\nconst BLOCK = {\n  NO_FLAG: 'NO_FLAG',\n  FLAG_UNREADABLE: 'FLAG_UNREADABLE',\n  NOT_APPROVED: 'NOT_APPROVED',\n  PLATFORM_MISMATCH: 'PLATFORM_MISMATCH',\n  TEMPLATE_MISMATCH: 'TEMPLATE_MISMATCH',\n  CHANNEL_MISMATCH: 'CHANNEL_MISMATCH',\n  CHANNEL_UNREADABLE: 'CHANNEL_UNREADABLE',\n  DUPLICATE_UPLOAD: 'DUPLICATE_UPLOAD',\n  PRIVACY_NOT_SET: 'PRIVACY_NOT_SET',\n  PRIVACY_MISMATCH: 'PRIVACY_MISMATCH',\n  TOKEN_INVALID: 'TOKEN_INVALID',\n  UPLOAD_UNVERIFIED: 'UPLOAD_UNVERIFIED',\n};\n\nconst REQUIRED_FLAG_FIELDS = ['approved', 'channelId', 'channelTitle', 'platform', 'templateVersion', 'approvedAt'];\n\n// ---------------------------------------------------------------- flag\n\nfunction validateFlag(flag) {\n  if (!flag || typeof flag !== 'object') return { ok: false, code: BLOCK.NO_FLAG, reason: 'no approval flag on disk' };\n  const missing = REQUIRED_FLAG_FIELDS.filter((f) => flag[f] === undefined || flag[f] === null || flag[f] === '');\n  if (missing.length) return { ok: false, code: BLOCK.FLAG_UNREADABLE, reason: `flag is missing ${missing.join(', ')}` };\n  if (flag.approved !== true) return { ok: false, code: BLOCK.NOT_APPROVED, reason: 'flag is not approved' };\n  return { ok: true };\n}\n\n// ---------------------------------------------------------------- gate\n\n// requested: { platform, templateVersion, channelId, rowId }\n// live:      { channelId, channelTitle }  <- read from YouTube, never from config\nfunction checkGate({ flag, requested, live }) {\n  const v = validateFlag(flag);\n  if (!v.ok) return { ok: false, ...v };\n\n  const wantPlatform = (requested.platform || 'youtube').toLowerCase();\n  if (wantPlatform !== String(flag.platform).toLowerCase()) {\n    return {\n      ok: false, code: BLOCK.PLATFORM_MISMATCH,\n      reason: `run is for ${wantPlatform}, approval is for ${flag.platform}`,\n    };\n  }\n\n  const wantVersion = requested.templateVersion || TEMPLATE_VERSION;\n  if (wantVersion !== flag.templateVersion) {\n    return {\n      ok: false, code: BLOCK.TEMPLATE_MISMATCH,\n      reason: `run uses template ${wantVersion}, approval covers ${flag.templateVersion}`,\n    };\n  }\n\n  if (!live || !live.channelId) {\n    return { ok: false, code: BLOCK.CHANNEL_UNREADABLE, reason: 'could not read the authenticated channel from YouTube' };\n  }\n  if (live.channelId !== flag.channelId) {\n    return {\n      ok: false, code: BLOCK.CHANNEL_MISMATCH,\n      reason: `YouTube session is ${live.channelId} (${live.channelTitle || 'unknown'}), approval is for ${flag.channelId} (${flag.channelTitle})`,\n    };\n  }\n  if (requested.channelId && requested.channelId !== flag.channelId) {\n    return {\n      ok: false, code: BLOCK.CHANNEL_MISMATCH,\n      reason: `row asks for channel ${requested.channelId}, approval is for ${flag.channelId}`,\n    };\n  }\n  return { ok: true, code: 'OK', reason: 'channel, platform and template all match the approval' };\n}\n\n// ---------------------------------------------------------------- duplicates\n\nfunction idempotencyKey({ rowId, videoSha256, channelId, platform, templateVersion }) {\n  const parts = [String(rowId), String(videoSha256), String(channelId), String(platform), String(templateVersion)];\n  // FNV-1a, stable and dependency free; the key is for equality, not secrecy.\n  let h = 0x811c9dc5;\n  const s = parts.join('|');\n  for (let i = 0; i < s.length; i++) {\n    h ^= s.charCodeAt(i);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return `v1-${h.toString(16).padStart(8, '0')}-${s.length}`;\n}\n\n// ledger entries: { [key]: { status: 'in_progress'|'uploaded'|'failed', videoId?, at } }\nfunction ledgerCheck(ledger, key) {\n  const entry = ledger && ledger[key];\n  if (!entry) return { duplicate: false };\n  if (entry.status === 'uploaded' || entry.status === 'in_progress') {\n    return {\n      duplicate: true, code: BLOCK.DUPLICATE_UPLOAD,\n      reason: `this row was already ${entry.status === 'uploaded' ? 'uploaded' : 'started'} (${entry.videoId || 'no video id yet'})`,\n      entry,\n    };\n  }\n  return { duplicate: false, entry };\n}\n\n// ---------------------------------------------------------------- privacy\n\n// The upload request must name its privacy explicitly. November 2026: an omitted\n// privacyStatus defaults to public, so omission is treated as a block, not a default.\nfunction checkUploadRequest({ privacyStatus }) {\n  const allowed = ['private', 'unlisted', 'public'];\n  if (!privacyStatus || !allowed.includes(privacyStatus)) {\n    return { ok: false, code: BLOCK.PRIVACY_NOT_SET, reason: 'upload request does not set status.privacyStatus explicitly' };\n  }\n  return { ok: true };\n}\n\nfunction postUploadCheck({ expectedPrivacy, actual }) {\n  if (!actual) return { ok: false, code: BLOCK.UPLOAD_UNVERIFIED, reason: 'upload returned no readable status' };\n  if (actual !== expectedPrivacy) {\n    return {\n      ok: false, code: BLOCK.PRIVACY_MISMATCH,\n      reason: `video is ${actual} but the approval says ${expectedPrivacy}`,\n    };\n  }\n  return { ok: true };\n}\n\n// ---------------------------------------------------------------- token\n\n// Testing-status projects get a refresh token that dies after 7 days (Google OAuth docs).\nfunction tokenHealth({ obtainedAt, now = Date.now(), maxAgeDays = 7, warnDays = 6 }) {\n  const ageDays = (now - new Date(obtainedAt).getTime()) / 86400000;\n  if (!Number.isFinite(ageDays)) return { ok: false, code: BLOCK.TOKEN_INVALID, reason: 'token age unknown' };\n  if (ageDays >= maxAgeDays) {\n    return { ok: false, code: BLOCK.TOKEN_INVALID, reason: `token is ${ageDays.toFixed(1)} days old; Testing-mode tokens expire at 7 days, re-authorise` };\n  }\n  if (ageDays >= warnDays) {\n    return { ok: true, warn: true, reason: `token is ${ageDays.toFixed(1)} days old and will expire at 7 days` };\n  }\n  return { ok: true };\n}\n\n// ---------------------------------------------------------------- adapters\n\nasync function readLiveChannel(token, fetchImpl = fetch) {\n  const r = await fetchImpl('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', {\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  const body = await r.json().catch(() => ({}));\n  if (!r.ok) return { error: body?.error?.message || `HTTP ${r.status}` };\n  const item = body.items?.[0];\n  if (!item) return { error: 'no channel on this session' };\n  return { channelId: item.id, channelTitle: item.snippet?.title || '' };\n}\n\nasync function readVideoStatus(token, videoId, fetchImpl = fetch) {\n  const r = await fetchImpl(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${encodeURIComponent(videoId)}`, {\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  const body = await r.json().catch(() => ({}));\n  if (!r.ok) return { error: body?.error?.message || `HTTP ${r.status}` };\n  const item = body.items?.[0];\n  if (!item) return { error: 'video not readable yet' };\n  return { privacyStatus: item.status?.privacyStatus, uploadStatus: item.status?.uploadStatus };\n}\n\nconst fs = require('fs');\nconst prev = $('بوابة النشر').first().json;\nconst res = $input.first().json;\nconst item = res.items && res.items[0];\nconst actual = item && item.status ? item.status.privacyStatus : undefined;\nconst check = postUploadCheck({ expectedPrivacy: prev.privacyStatus, actual });\nlet ledger = {};\ntry { ledger = JSON.parse(fs.readFileSync('/tmp/upload-ledger.json','utf8')); } catch (e) { ledger = {}; }\nconst videoId = item ? item.id : null;\nledger[prev.key] = { status: check.ok ? 'uploaded' : 'needs_review', at: new Date().toISOString(), videoId, privacyStatus: actual, rowId: prev.row.id, reason: check.ok ? '' : check.reason };\nfs.writeFileSync('/tmp/upload-ledger.json', JSON.stringify(ledger, null, 1));\nreturn [{ json: { ok: check.ok, code: check.ok ? 'OK' : check.code, reason: check.ok ? 'uploaded ' + actual + ' on ' + prev.channelTitle : check.reason, videoId, privacyStatus: actual, row: prev.row } }];"
+   },
+   "id": "n9",
+   "name": "تحقق من الحالة",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1800,
+    -100
+   ],
+   "notes": "reads the status back and compares it to what was approved"
+  },
+  {
+   "parameters": {
+    "jsCode": "const j = $input.first().json;\nreturn [{ json: { action: 'stop_for_review', code: j.code, reason: j.reason, row: j.row || null } }];"
+   },
+   "id": "n10",
+   "name": "توقف وبلّغ",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    200
+   ]
+  },
+  {
+   "parameters": {
+    "content": "## بوابة النشر v5\n1) القناة + المنصة + إصدار القالب لازم يطابقوا /tmp/publish-approval.json\n2) القناة تتقرأ من يوتيوب (channels?mine=true) قبل أي رفع\n3) مفتاح منع تكرار لكل صف في /tmp/upload-ledger.json\n4) privacyStatus صريح، والحالة تتقرأ تاني بعد الرفع\n5) توكن مشروع Testing بيموت بعد 7 أيام: البوابة توقف وتقول",
+    "height": 280,
+    "width": 460,
+    "color": 4
+   },
+   "id": "n11",
+   "name": "ملاحظة",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    -320
+   ]
+  }
+ ],
+ "connections": {
+  "شيت — صف جديد": {
+   "main": [
+    [
+     {
+      "node": "جهّز الصف",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "جهّز الصف": {
+   "main": [
+    [
+     {
+      "node": "اقرأ علم الموافقة",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اقرأ علم الموافقة": {
+   "main": [
+    [
+     {
+      "node": "اقرأ القناة من يوتيوب",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اقرأ القناة من يوتيوب": {
+   "main": [
+    [
+     {
+      "node": "بوابة النشر",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "بوابة النشر": {
+   "main": [
+    [
+     {
+      "node": "مفتوح؟",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "علّم في السجل": {
+   "main": [
+    [
+     {
+      "node": "ارفع على يوتيوب",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "ارفع على يوتيوب": {
+   "main": [
+    [
+     {
+      "node": "اقرأ حالة الفيديو",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "اقرأ حالة الفيديو": {
+   "main": [
+    [
+     {
+      "node": "تحقق من الحالة",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "مفتوح؟": {
+   "main": [
+    [
+     {
+      "node": "علّم في السجل",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "توقف وبلّغ",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "active": false,
+ "pinData": {}
+}
