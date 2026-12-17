@@ -55,7 +55,7 @@
   .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;margin-block-end:10px}
   .meta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
   .link{color:var(--accent);font-weight:600;font-size:15px}
-  .steps{counter-reset:s;display:grid;gap:14px}
+  .steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:1fr}
   .step{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
   .step::before{counter-increment:s;content:counter(s);font-family:'Almarai',sans-serif;font-weight:800;font-size:20px;color:#fff;background:var(--accent);width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
   .step p{color:var(--muted);font-size:15.5px}
@@ -77,14 +77,15 @@
   @media(min-width:820px){
     .cards{grid-template-columns:repeat(3,1fr)}
     .stats{grid-template-columns:repeat(4,1fr)}
-    .steps{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:repeat(3,1fr)}
   }
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
   <div class="brand"><span class="mark">أ</span><span>أتمتة الشغل</span></div>
-  <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84" target="_blank" rel="noopener">اطلب على واتساب</a>
+  
+    <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84" target="_blank" rel="noopener">اطلب على واتساب</a>
 </div></header>
 
 <div class="hero"><div class="wrap hgrid">
@@ -181,14 +182,15 @@
     <span class="kicker" style="color:#f0b49c">السعر</span>
     <div class="pg">
     <div>
-    <h2>٧٥٠ جنيه مرة واحدة.</h2>
-    <div class="num">٧٥٠ <small>جنيه · دفعة واحدة · مش اشتراك</small></div>
+    <h2>٣٥٠٠ جنيه مرة واحدة.</h2>
+    <div class="num">٣٥٠٠ <small>جنيه · دفعة واحدة · مش اشتراك</small></div>
     <ul>
       <li>الأتمتة كاملة على حسابك، وكل الملفات تبقى ملكك.</li>
       <li>قبل أي دفع، الأتمتة بتعمل أول جزء من الشغل الحقيقي على نشاطك: صفحة كاملة ببياناتك على لينك ثابت. اللي بتشوفه هو اللي بتشتريه، مش وصف ليه.</li>
       <li>بتشتغل على استضافة مجانية: مفيش سيرفر ولا فاتورة شهرية.</li>
       <li>شرح بالعربي لتشغيلها بنفسك، ومتابعة لو وقفت في حاجة.</li>
     </ul>
+    <p class="limit" style="margin-top:18px"><b>اللي بتشتريه:</b> أتمتة واحدة كاملة على حسابك، بتعمل صفحة النشاط ورسالة العرض والسجل، وكل الملفات تبقى ملكك. <b>اللي مش هنا:</b> ربط بأنظمتك الحالية، وثلاث أتمتات، ومتابعة فريق — ده اللي بتدفع فيه الباقات اللي بتتباع بـ١٨ ألف جنيه.</p>
     <a class="btn p" href="https://wa.me/201037920479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D8%A3%D8%AA%D9%85%D8%AA%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84%20-%20%D9%88%D8%A3%D8%A8%D8%AF%D8%A3%20%D8%A8%D8%A7%D9%84%D9%80%203%20%D8%A3%D9%86%D8%B4%D8%B7%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9" target="_blank" rel="noopener">شوف نشاطك على لينك قبل ما تدفع</a>
     </div>
     <div class="term">
@@ -221,6 +223,6 @@
   <span>عبدالعزيز محمد — مطوّر مواقع</span>
   <a href="https://abdulazizaboetaky.github.io/" target="_blank" rel="noopener">معرض الأعمال ↗</a>
 </div></footer>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"أتمتة الشغل","description":"أتمتة تاخد اسم النشاط ومدينته، تجيب بياناته من جوجل ماب، تبني له موقع كامل، وتكتب رسالة عرض جاهزة.","offers":{"@type":"Offer","price":"750","priceCurrency":"EGP","availability":"https://schema.org/InStock"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"أتمتة الشغل","description":"أتمتة تاخد اسم النشاط ومدينته، تجيب بياناته من جوجل ماب، تبني له موقع كامل، وتكتب رسالة عرض جاهزة.","offers":{"@type":"Offer","price":"3500","priceCurrency":"EGP","availability":"https://schema.org/InStock"}}</script>
 </body>
 </html>
