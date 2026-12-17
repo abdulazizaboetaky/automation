@@ -50,17 +50,26 @@ test('elevenlabs call carries the key, the model and the voice id', async () => 
   assert.equal(body.voice_settings.use_speaker_boost, true);
 });
 
+test('no voice id is a hard failure, not a library default', async () => {
+  const ff = fakeFetch(async () => new Response(audio, { status: 200 }));
+  await assert.rejects(
+    () => synthesize({ text: 'x', outPath: null, env: { ELEVENLABS_API_KEY: 'k' }, fetchImpl: ff }),
+    (e) => e.code === 'MISSING_VOICE_ID' && /402/.test(e.message),
+  );
+  assert.equal(ff.calls.length, 0);
+});
+
 test('a provider error surfaces with the status, it does not silently pass', async () => {
   const ff = fakeFetch(async () => new Response('quota exceeded', { status: 401 }));
   await assert.rejects(
-    () => synthesize({ text: 'x', outPath: null, env: { ELEVENLABS_API_KEY: 'k' }, fetchImpl: ff }),
+    () => synthesize({ text: 'x', outPath: null, voiceId: 'V', env: { ELEVENLABS_API_KEY: 'k' }, fetchImpl: ff }),
     (e) => e instanceof VoiceError && e.code === 'PROVIDER_ERROR' && /401/.test(e.message),
   );
 });
 
 test('a tiny or empty audio body is treated as failure', async () => {
   const ff = fakeFetch(async () => new Response(Buffer.alloc(10), { status: 200 }));
-  await assert.rejects(() => synthesize({ text: 'x', outPath: null, env: { ELEVENLABS_API_KEY: 'k' }, fetchImpl: ff }), (e) => e.code === 'EMPTY_AUDIO');
+  await assert.rejects(() => synthesize({ text: 'x', outPath: null, voiceId: 'V', env: { ELEVENLABS_API_KEY: 'k' }, fetchImpl: ff }), (e) => e.code === 'EMPTY_AUDIO');
 });
 
 test('empty text never reaches the provider', async () => {

@@ -290,6 +290,20 @@
     -160
    ],
    "notes": "edge-tts removed; the audio comes from the ElevenLabs node"
+  },
+  {
+   "parameters": {
+    "jsCode": "// الصوت لازم يكون محدد، وإلا نقف ونقول السبب\nconst env = (typeof $env !== 'undefined' ? $env : process.env) || {};\nconst voiceId = env.ELEVENLABS_VOICE_ID || '';\nconst key = env.ELEVENLABS_API_KEY || '';\nif (!voiceId) throw new Error('ELEVENLABS_VOICE_ID is not set: a library voice returns 402 on the free plan, so there is no default');\nif (!key) throw new Error('ELEVENLABS_API_KEY is not set: refusing to fall back to another voice');\nreturn [{ json: { ...$input.first().json, voiceId } }];"
+   },
+   "id": "v90",
+   "name": "تحقق من الصوت",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    300,
+    -160
+   ],
+   "notes": "fails loudly when the voice id or key is missing"
   }
  ],
  "connections": {
@@ -308,7 +322,7 @@
    "main": [
     [
      {
-      "node": "صوت — ElevenLabs",
+      "node": "تحقق من الصوت",
       "type": "main",
       "index": 0
      }
@@ -415,6 +429,17 @@
     [
      {
       "node": "اقرأ علم الموافقة",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "تحقق من الصوت": {
+   "main": [
+    [
+     {
+      "node": "صوت — ElevenLabs",
       "type": "main",
       "index": 0
      }

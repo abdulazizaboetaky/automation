@@ -7,7 +7,6 @@ export class VoiceError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
 
-export const DEFAULT_ELEVEN_VOICE = 'pNInz6obpgDQGcFmaJgB';
 export const DEFAULT_MODEL = 'eleven_multilingual_v2';
 
 export function resolveProvider({ provider, env = {} } = {}) {
@@ -35,7 +34,8 @@ export async function synthesize({
   if (!resolved.ok) throw new VoiceError(resolved.code, resolved.reason);
 
   if (resolved.provider === 'elevenlabs') {
-    const id = voiceId || env.ELEVENLABS_VOICE_ID || DEFAULT_ELEVEN_VOICE;
+    const id = voiceId || env.ELEVENLABS_VOICE_ID;
+    if (!id) throw new VoiceError('MISSING_VOICE_ID', 'ELEVENLABS_VOICE_ID is not set; a library voice id returns 402 on the free plan, so there is no default to fall back to');
     const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}?output_format=mp3_44100_128`;
     const body = {
       text,
